@@ -1,5 +1,5 @@
 const prefix='island-canteen:'+self.registration.scope+':'
-const version=prefix+'a71b8a9105992779'
+const version=prefix+'e193bb2762ad3af9'
 const files=['index.html','game.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']
 const absolute=name=>new URL(name,self.registration.scope).href
 const known=new Set(files.map(absolute))
