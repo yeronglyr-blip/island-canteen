@@ -1,0 +1,6 @@
+{
+ "id":"./","scope":"./","start_url":"./game.html","display":"standalone","orientation":"portrait",
+ "name":"土豆和油果的小岛食堂","short_name":"小岛食堂","lang":"zh-CN","description":"在暖阳海湾，陪刘土豆和刘油果合成食材、烹饪甜点、经营食堂。",
+ "theme_color":"#0d1931","background_color":"#0d1931","categories":["games"],
+ "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+}
