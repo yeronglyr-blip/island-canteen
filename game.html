@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#0d1931"><meta name="mobile-web-app-capable" content="yes">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#0d1931"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="小岛食堂">
@@ -448,7 +448,30 @@ button.hot,.order .hot{background:#ffcc69;color:#361d26}
 }
 #orderNav button.hasReady:active{background:#891138}
 
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+#saveCode{width:100%;margin:10px 0;font-size:16px;user-select:text;-webkit-user-select:text;background:#fffaee;color:#302035;padding:8px;border-radius:5px}
+#bay{position:relative}
+.bayDot{position:absolute;right:-4px;top:-6px;background:#bd164e;border:2px solid #ffefbd;border-radius:50%;font:900 14px/17px sans-serif;width:21px;text-align:center;color:white}
+#shortcuts #bay.canBuild{box-shadow:inset 0 0 0 1px #ffc569,0 0 7px #ffc56988}
+.tile progress,#heatMeter{display:block;width:100%;height:12px;accent-color:#ffb635;pointer-events:none}
+.tile progress{position:absolute;bottom:1px;width:94%;left:3%;height:9px;z-index:3}
+.tile.heating{background:#ffcf8c}
+#heatView{position:relative;text-align:center;padding:32px 0 8px;background:radial-gradient(ellipse,#87462f,transparent 70%)}
+#modal #heatView img{width:38%;max-width:130px;animation:glow 1.2s ease-in-out infinite alternate}
+#modal #heatView img:last-child{width:25%;filter:sepia(calc(1 - var(--cooked,0))) brightness(calc(.78 + .4 * var(--cooked,0)));animation:simmer 1.6s ease-in-out infinite alternate}
+#heatView .steam{position:absolute;top:12px;left:20%;right:20%;color:#fff4cc;font-size:21px;animation:steam 1.4s infinite}
+#heatTime{text-align:center;color:#ffdb8e;font-weight:bold}
+@keyframes steam{from{transform:translateY(14px);opacity:.2}to{transform:translateY(-9px);opacity:0.85}}
+@keyframes glow{to{filter:brightness(1.24) drop-shadow(0 0 9px #ff872b)}}
+@keyframes simmer{from{transform:translateY(1px) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){#modal #heatView *{animation:none!important}}
+#modal #heatView.stove25 img:last-child{animation:flipFood 1.9s ease-in-out infinite}
+@keyframes flipFood{0%,75%,100%{transform:translateY(0)}87%{transform:translateY(-18px) rotateX(180deg)}99%{transform:rotateX(360deg)}}
+#modal #heatView.stove25 img:first-of-type{animation:panToss 1.9s ease-in-out infinite}
+@keyframes panToss{0%,72%,100%{transform:none}80%{transform:rotate(9deg)}88%{transform:rotate(-12deg) translateY(-6px)}}
+
 </style>
+<div id="boot" style="position:fixed;inset:0;z-index:9999;display:grid;place-content:center;background:#0d1931;color:#fff1c8;text-align:center;padding:20px"><h2>小岛食堂</h2><p id="bootMsg">正在准备厨房…</p><button onclick="location.reload()">重新加载</button><a style="color:#ffd68a;margin-top:20px" href="./index.html#install">返回首页</a></div>
 <div id="sea"></div>
 <main><header><div class="row logo" id="logo"><svg viewBox="0 0 34 32" fill="#ff7e9c" stroke="#ffd0ae" stroke-width="1" aria-hidden="true"><ellipse cx="5" cy="13" rx="3" ry="4"/><ellipse cx="12" cy="6" rx="3" ry="4"/><ellipse cx="22" cy="6" rx="3" ry="4"/><ellipse cx="29" cy="13" rx="3" ry="4"/><path d="M17 12C12 12 4 22 6 27S14 28 17 28S26 32 28 27S22 12 17 12Z"/></svg><h1>小岛食堂</h1><span>夜间营业</span></div><div class="tools" id="tools"></div></header>
 <div class="layout"><div id="left">
@@ -464,7 +487,7 @@ const pets='otter redpanda seal tit flysquirrel highland coton mole wombats'.spl
 names.push('小麦篮','牛奶箱','水果篮','烤箱','法棍','可颂','芝士','蓝莓','莓果松饼','草莓蛋糕','蓝莓奶昔','水果挞')
 Object.assign(recipes,{21:[17,20],22:[18,7],23:[20,4],24:[19,7]})
 Object.assign(rewards,{17:35,18:70,19:38,20:12,21:65,22:112,23:36,24:67})
-const chains=[[0,1,2,17,18],[3,4,5,19],[6,7,42,43],[20,44,45],[28,29,30,31,46],[33,34,35,36],[38,39,40,41]],chain=k=>chains.find(a=>a.includes(k)),up=k=>{let a=chain(k);return a?.[a.indexOf(k)+1]},gen=k=>Object.hasOwn(supply,k),ice=k=>k>=100&&k<110
+const chains=[[0,1,2,17,18],[3,4,5,19],[6,7,42,43],[20,44,45],[28,29,30,31,46],[33,34,35,36],[38,39,40,41]],chain=k=>chains.find(a=>a.includes(k)),up=k=>{let a=chain(k);return a?.[a.indexOf(k)+1]},gen=k=>Object.prototype.hasOwnProperty.call(supply,k),ice=k=>k>=100&&k<110
 // Ingredient keys are permanent save IDs. 100–109 are reserved for frozen tiles.
 const supply={13:0,14:3,15:6,27:28,32:33,37:38}
 const opens={13:0,14:0,15:0,27:1,32:4,37:8}
@@ -589,8 +612,98 @@ null,3,null,0,7,4,null,
 null,0,null,6,null,3,null,
 101,null,104,null,106,null,100],coins:0,level:0,count:0,orders:[[0,7],[1,8],[2,9,4],[3,12],[4,21],[5,23]],bag:[],sound:true,read:-1,known:[],fruit:0,fav:0})
 let s=init(),sel=-1,historyList=[],timer,ctx,storage=true
-try{s=JSON.parse(localStorage.getItem(key))||s}catch{storage=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{storage=false}}
+// Keep a snapshot so an older tab cannot silently replace a newer save.
+let snapshot=null, pendingImport
+const backupKey=key+'-before-import'
+function save(){
+ if(!storage)return
+ try{
+  if(localStorage.getItem(key)!==snapshot){readChanges();return}
+  const next=JSON.stringify(s)
+  if(next!==snapshot){localStorage.setItem(key,next);snapshot=next}
+ }catch{storage=false;msg('本机无法保存，请从设置复制存档码')}
+}
+function readChanges(){
+ if(!storage||document.hidden)return
+ try{
+  const data=localStorage.getItem(key)
+  if(!data||data===snapshot)return
+  const next=parseSave(data)
+  const watched=$('modal').open&&active($('heatView')?.dataset.heat)
+  const index=watched?s.board.indexOf(200+watched.m):-1
+  const fresh=watched&&!s.known.includes(watched.k)
+  snapshot=data
+  applyState(next)
+  if(watched){
+   if(active(watched.m)?.end===watched.end)return watchHeat(watched)
+   if(s.board[index]===watched.k)return showDish(watched.k,watched.m,fresh)
+  }
+  msg('已同步存档 '+(slot?'B':'A')+' 的新进度')
+ }catch{msg('其他窗口的存档无法读取，请先备份当前进度')}
+}
+function applyState(next){
+ closeBay();closeBox();drag=null;sel=-1;job=null;mini=null;historyList=[]
+ $('ghost').hidden=true
+ s=next;sceneLevel=-1
+ chapterState();seatGuests();render()
+}
+function parseSave(data){
+ if(data.length>60000)throw Error()
+ const v=JSON.parse(data)
+ const check=x=>{if(!x)throw Error('invalid progress')}
+ const int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+ const list=(a,n,fn)=>Array.isArray(a)&&(n==null||a.length===n)&&a.every(fn)
+ const item=x=>int(x,125)&&!!names[x]
+ check(v?.chapterOne===true&&int(v.level,16)&&int(v.coins)&&int(v.count)&&int(v.fruit)&&Number.isInteger(v.read)&&typeof v.sound==='boolean')
+ check(list(v.board,49,x=>x===null||item(x)||int(x)&&ice(x)||heating(x))&&list(v.bag,null,item))
+ check(list(v.orders,6,o=>Array.isArray(o)&&[2,3].includes(o.length)&&int(o[0],8)&&o.slice(1).every(x=>item(x)&&(chain(x)||recipes[x]))))
+ for(const a of ['known','served','seen','stand','friends','visits','rounds'])check(list(v[a],({friends:9,visits:9,rounds:4})[a],x=>int(x)))
+ check(v.choices&&typeof v.choices==='object'&&Object.entries(v.choices).every(([n,x])=>int(x)&&conversations[n]?.[x+1]))
+ for(const m of [16,25]){
+  const h=v.heat?.[m]
+  check(v.board.filter(x=>x===m+200).length===(h?1:0))
+  if(h)check(h.m===m&&int(h.k)&&method[h.k]===m&&int(h.end))
+ }
+ check(!v.heat||typeof v.heat==='object'&&Object.keys(v.heat).every(x=>['16','25'].includes(x)&&v.heat[x]))
+ return v
+}
+function transfer(){
+ let backup=false
+ try{backup=!!localStorage.getItem(backupKey)}catch{}
+ modal('迁移进度 · 存档 '+(slot?'B':'A'),'<p>共享本机存储时，同一存档自动同步。若桌面和浏览器进度不同，请在进度较新的一边复制，再去另一边粘贴。以后换入口时可再次迁移。</p>'+btn('复制当前存档码','copySave()','wide hot')+'<div role="status" id="transferMsg"></div><textarea id="saveCode" aria-label="存档码" rows="3" placeholder="在这里粘贴要导入的存档码" spellcheck="false" autocapitalize="off"></textarea>'+btn('预览导入进度','previewSave(false)','wide green')+(backup?btn('查看上次导入前的备份','previewSave(true)','wide'):''))
+}
+async function copySave(){
+ const field=$('saveCode')
+ field.value='BAY1-'+btoa(encodeURIComponent(JSON.stringify(s)))
+ try{await navigator.clipboard.writeText(field.value);msg('已复制，去另一边粘贴吧')}
+ catch{field.focus();field.select();field.setSelectionRange(0,field.value.length);msg('请长按选中的存档码复制')}
+}
+function previewSave(backup){
+ try{
+  const code=$('saveCode').value.trim()
+  if(!backup&&(!code.startsWith('BAY1-')||code.length>100000))throw Error()
+  pendingImport=parseSave(backup?localStorage.getItem(backupKey):decodeURIComponent(atob(code.slice(5))))
+ }catch{return msg('存档码不完整或版本不符，请重新复制')}
+ const stats=v=>'修缮 '+v.level+'/16 · '+v.count+' 单 · '+v.coins+' 金币'
+ modal('确认替换存档 '+(slot?'B':'A')+'？','<p>当前　'+stats(s)+'</p><p>导入　'+stats(pendingImport)+'</p><p><span id="transferMsg" role="status"></span>不会合并两份进度。当前进度会保留为最近一次备份。</p>'+btn('备份并导入','acceptSave()','wide green')+btn('取消','transfer()','wide'))
+}
+function acceptSave(){
+ try{
+  if(!storage||localStorage.getItem(key)!==snapshot)throw Error()
+  localStorage.setItem(backupKey,JSON.stringify(s))
+  const next=JSON.stringify(pendingImport)
+  localStorage.setItem(key,next);snapshot=next
+ }catch{return msg('未能安全备份，已取消导入')}
+ applyState(pendingImport);tickHeat();msg('进度已导入')
+}
+
+let loadFailed=false
+try{snapshot=localStorage.getItem(key)}catch{storage=false}
+if(snapshot)try{
+ const saved=JSON.parse(snapshot)
+ if(![42,49].includes(saved.board.length)||!Array.isArray(saved.orders)||!Array.isArray(saved.bag)||!Number.isInteger(saved.level)||saved.level<0||saved.level>16)throw Error()
+ s=saved
+}catch{loadFailed=true;storage=false}
 function changeSlot(){
  if(!storage)return modal('无法切换','<p>当前浏览器无法保存进度，切换会丢失本局内容。</p>')
  save()
@@ -603,7 +716,7 @@ function slotMenu(){
  modal('切换存档','<p>正在游玩 · 存档 '+(slot?'B':'A')+'　修缮 '+s.level+'/16　'+s.coins+' 金币</p><div class="mission">存档 '+(slot?'A':'B')+'　'+(other?'修缮 '+other.level+'/16　'+other.coins+' 金币':'空白 · 从序章开始')+'</div><p>切换前会自动保留本局。两个存档都保存在当前浏览器，请保持文件路径不变。</p>'+btn('切换到存档 '+(slot?'A':'B'),'changeSlot()','wide green'))
 }
 function beep(f=480){if(!s.sound)return;try{ctx??=new AudioContext();ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.2);o.start();o.stop(ctx.currentTime+.21)}catch{}}
-function msg(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2100)}
+function msg(t){if($('modal').open&&$('transferMsg')){$('transferMsg').textContent=t;return}clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2100)}
 function modal(title,body){closeBay();$('modal').innerHTML='<div class="row"><h2>'+title+'</h2>'+btn('✕','closeBox()','small')+'</div>'+body;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
 function closeBox(){$('modal').close()}
 function before(){historyList.push(JSON.stringify(s));if(historyList.length>30)historyList.shift()}
@@ -638,6 +751,7 @@ function fly(k,a,b){
  let dx=B.x+B.width/2-A.x-A.width/2,dy=B.y+B.height/2-A.y-A.height/2
  el.animate([{transform:'scale(.65)'},{transform:'translate('+dx/2+'px,'+(dy/2-38)+'px)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.6)',opacity:0}],350).onfinish=()=>el.remove()
 }
+let alertLevel=-1,alertTimer
 const rail=$('orders')
 function guestStep(){return rail.children[1].offsetLeft-rail.children[0].offsetLeft}
 function guestPosition(){return Math.max(0,Math.min(rail.children.length-3,Math.round(rail.scrollLeft/guestStep())))}
@@ -674,6 +788,7 @@ function render(){
  $('bar').innerHTML=btn('撤销','undo()','small')+btn('整理','sortBoard()','small')+btn(img('ui19')+'仓库'+s.bag.length,'bag()','small')
  let a=s.board[sel],want=s.orders.flatMap((_,i)=>demand(i))
  $('grid').innerHTML=s.board.map((k,i)=>{
+ if(heating(k))return '<div data-i="'+i+'" class="tile heating">'+img(prep(active(k-200).k))+meter(k-200)+'</div>'
  if(apparatus.includes(k))return machineTile(k,i,a)
  let v=ice(k)?k-100:k,t=sel===i?'sel':a===v&&up(a)?'match':pair(a,k)?'pair':''
  return '<div data-i="'+i+'" class="tile '+t+(gen(k)?' gen':ice(k)?' frost':raw(k)?' prep':want.includes(k)?' want':'')+'" title="'+(names[v]||'空格')+'">'+(k===null?'':img(v)+(gen(k)?'<b>＋</b>':ice(k)?'<b>❄</b>':raw(k)?'<b>'+verb(k-40)+'</b>':chain(k)?'<b>'+(chain(k).indexOf(k)+1)+'</b>':''))+'</div>'}).join('')
@@ -687,9 +802,16 @@ function render(){
  rail.scrollLeft=startGuest*guestStep()
  updateGuests()
  $('popularity').innerHTML=img('ui18')+'<span>食堂人气<small>再交'+(5-s.count%5)+'单 +30金币</small></span><b>›</b>'
- $('bay').innerHTML=img('d3')+'<span>暖阳海湾<small>修缮 '+s.level+'/16 · '+(okBuild()?'可装修':service()?'查看':'已完成')+'</small></span><b>›</b>'
+ $('bay').innerHTML=img('d3')+(okBuild()?'<i class="bayDot">!</i>':'')+'<span>暖阳海湾<small>修缮 '+s.level+'/16 · '+(okBuild()?'可装修':service()?'查看':'已完成')+'</small></span><b>›</b>'
  $('bay').classList.toggle('canBuild',!!okBuild())
  paintHouse()
+ if(okBuild()&&alertLevel!==s.level){
+  alertLevel=s.level
+  $('bay').animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:580,iterations:2})
+  clearTimeout(alertTimer)
+  alertTimer=setTimeout(()=>{if(okBuild()&&!$('bayDialog').open)msg('暖阳海湾可以修缮啦 · '+build[s.level])},1100)
+ }
+ if(!okBuild()){alertLevel=-1;clearTimeout(alertTimer)}
 }
 function spawn(i){
  let b=s.board,source=b[i],dist=j=>Math.abs(i%7-j%7)+Math.abs(Math.floor(i/7)-Math.floor(j/7))
@@ -701,6 +823,7 @@ function spawn(i){
 }
 function move(i,j){
  let b=s.board,k=b[i],v=b[j]
+ if(heating(k)||heating(v))return watchHeat(active((heating(k)?k:v)-200))
  if(i===j){sel=-1;return render()}
  if(ice(k)||k===null)return
  if(apparatus.includes(v)&&raw(k))return station(v,i)
@@ -713,12 +836,12 @@ function move(i,j){
  b[i]=null;b[j]=up(k);done(j,720);if(ice(v))msg('冰格已打开！获得'+names[b[j]])
  }else{[b[i],b[j]]=[v,k];done(j,460)}
 }
-function tap(i){let k=s.board[i];if(apparatus.includes(k))return station(k);if(gen(k))return spawn(i);if(sel>=0)return move(sel,i);if(ice(k))return msg('拖一个'+names[k-100]+'到这里解冻');if(k!==null){sel=i;render()}}
+function tap(i){let k=s.board[i];if(heating(k))return watchHeat(active(k-200));if(apparatus.includes(k))return station(k);if(gen(k))return spawn(i);if(sel>=0)return move(sel,i);if(ice(k))return msg('拖一个'+names[k-100]+'到这里解冻');if(k!==null){sel=i;render()}}
 let drag
 // Grid actions run on pointerup. Suppress the following synthetic tap on newly opened controls.
 $('grid').addEventListener('touchend',event=>event.preventDefault(),{passive:false})
 $('grid').onpointerdown=e=>{let t=e.target.closest('.tile');if(!t||drag)return;let i=+t.dataset.i;drag={i,x:e.clientX,y:e.clientY,id:e.pointerId};$('grid').setPointerCapture(e.pointerId);e.preventDefault()}
-window.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||ice(s.board[drag.i])||s.board[drag.i]===null)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.go)return;drag.go=true;let g=$('ghost');g.src=art[s.board[drag.i]];g.hidden=false;g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}
+window.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||heating(s.board[drag.i])||ice(s.board[drag.i])||s.board[drag.i]===null)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.go)return;drag.go=true;let g=$('ghost');g.src=art[s.board[drag.i]];g.hidden=false;g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}
 window.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;let {i,go}=drag;drag=null;$('ghost').hidden=true;let hit=document.elementFromPoint(e.clientX,e.clientY),guest=hit?.closest('.order')
  if(go&&guest){
   const order=Array.from($('orders').children).indexOf(guest),k=s.board[i]
@@ -730,7 +853,7 @@ window.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;let {i,go}=drag;dr
 
  let t=hit?.closest('.tile');if(t){let j=+t.dataset.i;if(go)move(i,j);else if(i===j)tap(i)}}
 window.onpointercancel=()=>{drag=null;$('ghost').hidden=true}
-function sortBoard(){before();let free=k=>!gen(k)&&!ice(k)&&!apparatus.includes(k),list=s.board.filter(free).sort((a,b)=>(a??99)-(b??99));s.board=s.board.map(k=>free(k)?list.shift():k);done()}
+function sortBoard(){before();let free=k=>!gen(k)&&!ice(k)&&!heating(k)&&!apparatus.includes(k),list=s.board.filter(free).sort((a,b)=>(a??99)-(b??99));s.board=s.board.map(k=>free(k)?list.shift():k);done()}
 function stash(){if(s.bag.length>=capacity())return msg('仓库已满');before();s.bag.push(s.board[sel]);s.board[sel]=null;done()}
 function sell(){before();s.board[sel]=null;s.coins++;done()}
 function bag(){modal('仓库 · '+s.bag.length+'/'+capacity(),'<p>选中棋盘食材可入库。点击下方物品取回，烹饪和交付只使用棋盘上的食材。</p><div style="display:flex;flex-wrap:wrap;gap:8px">'+s.bag.map((k,i)=>btn(img(k)+names[k],'take('+i+')')).join('')+'</div>')}
@@ -814,7 +937,7 @@ function installTools(){
   let j=[15,17,19,35,37,39][i]
   if(s.board[j]!==null)j=s.board.indexOf(null)
   if(j<0){
-   j=s.board.findIndex(k=>!ice(k)&&!gen(k)&&!apparatus.includes(k))
+   j=s.board.findIndex(k=>!ice(k)&&!heating(k)&&!gen(k)&&!apparatus.includes(k))
    s.bag.push(s.board[j]);moved++
   }
   s.board[j]=m
@@ -824,9 +947,10 @@ function installTools(){
 function machineTile(m,i,selected){
  const count=s.board.filter(k=>raw(k)&&method[k-40]===m).length
  const target=method[selected-40]===m
- return '<div data-i="'+i+'" data-machine="'+m+'" class="tile gen machine'+(count?' loaded':'')+(target?' focus':'')+'" title="'+names[m]+'" aria-label="'+names[m]+'">'+img(m)+'<b>'+(count||({16:'烤',25:'煎',26:'搅'})[m])+'</b></div>'
+ return '<div data-i="'+i+'" data-machine="'+m+'" class="tile gen machine'+(count?' loaded':'')+(target?' focus':'')+'" title="'+names[m]+'" aria-label="'+names[m]+'">'+img(m)+(active(m)?meter(m):'<b>'+(count||({16:'烤',25:'煎',26:'搅'})[m])+'</b>')+'</div>'
 }
 function station(m,j=sel){
+ if(active(m))return watchHeat(active(m))
  const item=s.board[j]
  if(raw(item)){
   if(method[item-40]!==m)return msg(names[item]+'要用'+names[method[item-40]])
@@ -843,15 +967,55 @@ function cook(k,i=s.board.indexOf(recipes[k][0]),j=s.board.indexOf(recipes[k][1]
  done(j,630);sel=j;render();$('grid').children[j].classList.add('pop')
  msg(names[prep(k)]+'做好啦，点棋盘上的'+names[method[k]])
 }
+// Reserve one square per active appliance, even through sorting and reloads.
+const heatSeconds={9:3,10:4,11:4,12:3,21:4,22:8,24:6,70:3,71:5,73:5,74:5,75:6,76:7,78:4,79:3,80:7,81:9,83:4,84:6,85:10}
+const duration=k=>Math.min(10,heatSeconds[k]||4)
+const heating=v=>v===216||v===225
+const active=m=>s.heat?.[m]
+function beginHeat(k,m,j){
+ clearTimeout(timer);$('toast').hidden=true
+ before()
+ const info={k,m,end:Date.now()+duration(k)*1000}
+ s.heat??={}
+ s.heat[m]=info
+ s.board[j]=200+m
+ done(-1,490)
+ watchHeat(info)
+}
+function watchHeat({m,k}){
+ modal(names[m]+' · '+names[k],'<div id="heatView" class="stove'+m+'" data-heat="'+m+'"><div class="steam">〰　〰　〰</div>'+img(m)+img(k)+'</div><p id="heatTime"></p><progress id="heatMeter" max="1"></progress><p>回厨房也会继续，做好后自动放回原格。</p>'+btn('回厨房继续玩','closeBox()','wide hot'))
+ tickHeat()
+}
+function meter(m){return '<progress data-clock="'+m+'" aria-label="'+names[m]+'进度" max="1"></progress>'}
+function tickHeat(){
+ for(const info of Object.values(s.heat||{})){
+  const {k,m,end}=info,now=Date.now(),left=Math.max(0,Math.min(duration(k)*1000,end-now))
+  const progress=1-left/(duration(k)*1000)
+  const watching=$('modal').open&&$('heatView')?.dataset.heat===String(m)
+  document.querySelectorAll('[data-clock="'+m+'"]').forEach(x=>x.value=progress)
+  if(watching){
+   $('heatMeter').value=progress
+   $('heatView').style.setProperty('--cooked',progress)
+   $('heatTime').textContent=(m===16?'烘烤中':'加热中')+' · 还剩 '+Math.ceil(left/1000)+' 秒'
+  }
+  if(left||drag||document.hidden)continue
+  const j=s.board.indexOf(200+m)
+  if(j<0)continue
+  delete s.heat[m]
+  finishDish(k,j,m,watching)
+ }
+}
+
 let job
 function startJob(k,j=s.board.indexOf(prep(k))){
  if(s.board[j]!==prep(k))return
  const m=method[k]
+ if(active(m))return watchHeat(active(m))
  job={k,j,m,hits:0}
  const oven='<p>把温度调到 <strong>'+temperatures[k]+'°C</strong>，再送入烤箱。</p><input aria-label="烤箱温度" type="range" min="140" max="220" step="10" value="150" oninput="$(\'degrees\').textContent=this.value+\'°C\'"><output id="degrees">150°C</output>'+btn('放入烤箱','processJob()','wide hot')
- const pan=k===79?'<p>倒入牛奶，搅至巧克力融化。</p>'+btn('倒入牛奶','processJob()','wide hot'):'<p>先煎出金黄底面，再翻一次面。</p>'+btn('倒入面糊','processJob()','wide hot')
+ const pan=k===70?'<p>倒入蛋液，待边缘凝固后翻面。</p>'+btn('倒入蛋液','processJob()','wide hot'):k===79?'<p>倒入牛奶，搅至巧克力融化。</p>'+btn('倒入牛奶','processJob()','wide hot'):'<p>先煎出金黄底面，再翻一次面。</p>'+btn('倒入面糊','processJob()','wide hot')
  const mix='<p>轻点三次，打出绵密的奶泡。</p>'+btn('搅打　0 / 3','processJob()','wide hot')
- modal(names[m]+' · '+names[k],'<div id="work">'+img(prep(k))+' → '+img(m)+'</div><div id="task">'+(m===16?oven:m===25?pan:mix)+'</div>')
+ modal(names[m]+' · '+names[k],'<div id="work">'+img(prep(k))+' → '+img(m)+'</div><div id="task">'+(m===26?'':'<small>用时 '+duration(k)+' 秒 · 可回厨房等待</small>')+(m===16?oven:m===25?pan:mix)+'</div>')
 }
 function processJob(){
  const {k,j,m}=job
@@ -868,10 +1032,19 @@ function processJob(){
   $('work').firstElementChild.src=art[k];$('task').querySelector('p').textContent=k===79?'温热后轻轻搅匀。':'底面煎好啦，翻个面！';b.textContent=k===79?'搅匀':'翻面煎熟';beep(520);return
  }
  if(m===26&&job.hits<3){b.textContent='搅打　'+job.hits+' / 3';beep(360+job.hits*100);return}
- before();s.board[j]=k
+ if(m!==26)return beginHeat(k,m,j)
+ before();finishDish(k,j,m,true)
+}
+function finishDish(k,j,m,watching){
+ s.board[j]=k
  const fresh=!s.known.includes(k)
  if(fresh)s.known.push(k)
- sel=-1;save();render();beep(880);act('cook',k)
+ if(watching)sel=-1
+ save();render();beep(880);act('cook',k)
+ if(!watching){$('grid').children[j].classList.add('pop');return msg(names[k]+'做好啦！')}
+ showDish(k,m,fresh)
+}
+function showDish(k,m,fresh){
  modal((fresh?'新菜解锁 · ':'制作完成 · ')+names[k],'<div class="unlock" id="result">'+img(k)+'<h2>'+({16:'出炉啦！',25:k===79?'热巧做好了！':'两面金黄！',26:'搅打完成！'})[m]+'</h2><p>'+img(prep(k))+' → '+img(m)+' → '+img(k)+'</p></div>'+btn('回到厨房','closeBox()','wide green'))
  if(m===16){
   const oven=new Image()
@@ -1177,12 +1350,30 @@ function finishShow(){
  stopShow()
  $('front').querySelector('.label').textContent=''
 }
-function settings(){modal('食堂手册',(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':'<a style="color:#ffe7a9;display:block;padding:0 0 12px" href="./index.html#install">添加到手机桌面 ↗</a>')+btn('当前存档 '+(slot?'B':'A')+'　·　切换存档','slotMenu()','wide hot')+'<p>① 点击篮子取食材，拖到同类同级上合成。也可以依次点两格，冰格拖入同款即可解冻。<br>② 点订单看做法，材料齐了就能烹饪。把橙框食材拖到一起备料，再把半成品拖到棋盘里亮起的厨具，也可以先点半成品再点厨具。拖动厨具可以换位置。六位客人的订单可任选交付，也可以直接把成品拖给客人。<br>③ 点「食堂人气」查看奖励和菜谱，点「暖阳海湾」进行修缮。点第几节可看本节菜单。带星号的订单也能推进主线。集齐菜单并付金币修缮，就能继续故事。点邻里查看专属委托。</p><p>'+(storage?'进度自动保存在当前浏览器，请保留文件路径。':'浏览器关闭了本地存储，当前进度无法保存。')+'</p><div class="row">'+btn('音效 '+(s.sound?'开':'关'),'s.sound=!s.sound;save();beep();settings()')+btn('重新开始','confirmReset()')+'</div>')}
+function settings(){modal('食堂手册',(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':'<a style="color:#ffe7a9;display:block;padding:0 0 12px" href="./index.html#install">添加到手机桌面 ↗</a>')+btn('当前存档 '+(slot?'B':'A')+'　·　切换存档','slotMenu()','wide hot')+btn('迁移进度 · 复制或导入存档码','transfer()','wide')+'<p>① 点击篮子取食材，拖到同类同级上合成。也可以依次点两格，冰格拖入同款即可解冻。<br>② 点订单看做法，材料齐了就能烹饪。把橙框食材拖到一起备料，再把半成品拖到棋盘里亮起的厨具，也可以先点半成品再点厨具。拖动厨具可以换位置。六位客人的订单可任选交付，也可以直接把成品拖给客人。<br>③ 点「食堂人气」查看奖励和菜谱，点「暖阳海湾」进行修缮。点第几节可看本节菜单。带星号的订单也能推进主线。集齐菜单并付金币修缮，就能继续故事。点邻里查看专属委托。</p><p>'+(storage?'进度保存在本机。同一存档未共享时，可用上方「迁移进度」。':'浏览器关闭了本地存储，当前进度无法保存。')+'</p><div class="row">'+btn('音效 '+(s.sound?'开':'关'),'s.sound=!s.sound;save();beep();settings()')+btn('重新开始','confirmReset()')+'</div>')}
 function confirmReset(){modal('清空存档 '+(slot?'B':'A')+'？','<p>订单、菜谱和修缮进度将全部重置，无法撤销。</p><div class="row">'+btn('取消','closeBox()')+btn('确认重置','s=init();chapterState();historyList=[];done();letter(0)','hot')+'</div>')}
 $('sea').style.backgroundImage='url('+art.bay+')';$('room').style.backgroundImage='url('+art.bar+')';$('gold').src=art.cat0;$('blue').src=art.cat1;$('plate').src=art[10]
 setInterval(()=>{if(!replaying&&!document.hidden&&!$('bayDialog').open&&!$('modal').open&&/碰个爪|开饭/.test($('speech').textContent))act('idle')},15500)
 const firstArrival=!s.chapterOne
-chapterState();seatGuests();save();render()
-if(firstArrival)letter(s.level)
+try{
+ chapterState();seatGuests();render();save()
+ if(firstArrival)letter(s.level)
+ $('boot').remove()
+ if(loadFailed)modal('存档读取失败','<p>原存档仍保留。本次为临时试玩，进度不会保存。请先检查原来的浏览器或桌面入口。</p>')
+ else if(!storage)msg('当前无法自动保存，请用设置中的存档码备份')
+ addEventListener('storage',e=>{if(e.key===key)readChanges()})
+ const resume=()=>{if(!document.hidden){readChanges();tickHeat()}}
+ addEventListener('pageshow',resume)
+ document.addEventListener('visibilitychange',resume)
+ addEventListener('focus',resume)
+ setInterval(()=>{if(!document.hidden&&s.heat&&Object.keys(s.heat).length)tickHeat()},100)
+ tickHeat()
+}catch(error){
+ console.error(error)
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close())
+ $('bootMsg').textContent='厨房未能启动。请检查网络后重试，无需清除存档。'
+}
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
